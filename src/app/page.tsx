@@ -1,10 +1,16 @@
-import { listBoards } from '@/lib/db/board-store';
-import { LobbyClient } from '@/components/lobby/lobby-client';
+import { getTodayParts } from '@/lib/calendar-utils';
+import { PixelCalWorkspace } from '@/components/calendar/pixel-cal-workspace';
 
 export const dynamic = 'force-dynamic';
 
-export default async function HomePage() {
-  const boards = await listBoards();
+export default function HomePage() {
+  const today = getTodayParts();
 
-  return <LobbyClient initialBoards={boards} />;
+  return (
+    <PixelCalWorkspace
+      initialYear={today.year}
+      initialMonthIndex={today.monthIndex}
+      initialTodayIso={today.iso}
+    />
+  );
 }

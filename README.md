@@ -1,42 +1,57 @@
-# SyncBoard
+# PixelCal
 
-**Zero-config, real-time collaborative Kanban board.**
+**3D-animated 12-month color-coded calendar and daily note journal spanning the years 2000 to 3000.**
 
-SyncBoard is a multiplayer Kanban workspace built with Next.js (App Router), TypeScript, and Tailwind CSS. It runs immediately out of the box with zero `.env` variables or external cloud services—persisting boards, columns, and Task cards atomically in `data/syncboard.json` while broadcasting board mutations and live collaborator presence across open tabs via Server-Sent Events (SSE).
+PixelCal is a tactile obsidian-studio calendar built with Next.js (App Router), TypeScript, Tailwind CSS, and Framer Motion. Every day tile renders as a crisp physical keycap (`bg-white` by default) that flips in 3D space when marked **Red**, **Blue**, **Green**, or **Violet**, morphs smoothly into an elevated glass note editor, and persists sparsely to a local JSON file (`data/pixelcal.json`) with zero `.env` variables or external cloud services.
 
 ---
 
 ## Key Features
 
-- **Live Multi-Tab SSE Sync (No WebSocket Server):** Streams updates over standard HTTP `text/event-stream` (`GET /api/boards/[boardId]/stream`) with immediate initial snapshot hydration, 15-second heartbeats, and clean disconnect handling on `request.signal` abort.
-- **Real-Time Presence Avatars & Active Card Indicators:** Tracks each tab's identity (`sessionId`, `displayName`, `avatarColor`) in `sessionStorage` so two tabs in the same browser act as distinct collaborators, displaying live avatar rings in the top bar, editable name badges, active card rings when hovering, and a co-viewer banner inside the card modal.
-- **4-Column Drag-and-Drop with Optimistic UI:** Smooth native HTML5 drag-and-drop across and within `Backlog`, `In Progress`, `Review`, and `Done` columns with insertion indicators, optimistic state updates, server-side position re-indexing, and accessible move-left/right buttons.
-- **Collapsible Live Activity Toast Feed:** Bottom-right real-time feed showing live collaboration events (e.g., *Sam moved "Design API schema" to Done*) with floating toast previews when collapsed.
-- **Shareable Board Links & Lobby:** Switch between boards on `/`, create new shareable boards with short slug URLs (e.g., `/board/alpha-team`), or copy any board link in one click.
-- **Zero-Config Local Persistence:** Auto-creates and seeds `data/syncboard.json` on first boot with `"Product Launch Q1"` and 6 realistic sample cards, using serialized atomic temp-file writes (`writeFile` + `rename`).
+- **Millennium Calendar Range (2000–3000):** Navigate any year from `2000` through `3000` with accurate Gregorian leap-year rules (`2000`, `2024`, `2400` vs `2100`, `3000`), Previous/Next controls, a direct year jumper, and a **Today** shortcut.
+- **3D Perspective Month Cards:** All 12 months render inside `perspective: 1200px` glassmorphism cards with cursor-reactive 3D tilt, specular lighting, and tactile keycap depth bevels.
+- **Click-to-Morph 3D Day Editor:** Clicking any day tile morphs it (`layoutId="day-tile-YYYY-MM-DD"`) into an elevated 3D glass editor with 4 glowing color swatches + **White (Reset)**, triggering an immediate 3D `rotateY` flip and spring pulse.
+- **Daily Note Journal:** Write, edit, or clear daily notes with `Ctrl/Cmd + Enter` shortcut, instant save feedback, and corner note indicator dots on marked days.
+- **View Morphing & Live Counters:** Switch between the **12-Month Grid** and **Focused Month View** (larger 3D tiles showing note previews inside each square) alongside live animated counters for **Red, Blue, Green, Violet, and White** days.
+- **Zero-Bloat Sparse Local Persistence:** Auto-creates and seeds `data/pixelcal.json` on first request with 8 realistic entries in the current month/year, using atomic temp-file writes (`writeFile` + `rename`) and deleting keys when reset to default white with an empty note.
 
 ---
 
-## Tech Stack & Versions
+## Tech Stack & Package Versions
 
-| Layer | Package | Version |
+### Dependencies
+
+| Package | Version | Role |
 | --- | --- | --- |
-| Framework | `next` (App Router) | `^16.5.1` |
-| UI Library | `react` / `react-dom` | `^19.3.1` |
-| Language | `typescript` | `^6.0.3` |
-| Styling | `tailwindcss` / `@tailwindcss/postcss` | `^4.3.5` |
-| Icons | `lucide-react` | `^1.92.0` |
+| `next` | `^16.5.1` | App Router framework & API route handlers |
+| `react` | `^19.3.1` | UI rendering library |
+| `react-dom` | `^19.3.1` | React DOM bindings |
+| `framer-motion` | `^15.0.3` | 3D transforms, `layoutId` morphing, and spring animations |
+| `lucide-react` | `^1.92.0` | Studio icons |
+
+### Dev Dependencies
+
+| Package | Version | Role |
+| --- | --- | --- |
+| `typescript` | `^6.0.3` | Static type checking |
+| `tailwindcss` | `^4.3.5` | Utility-first styling |
+| `@tailwindcss/postcss` | `^4.3.5` | PostCSS Tailwind v4 integration |
+| `eslint` | `^9.39.5` | Linting |
+| `eslint-config-next` | `^16.5.1` | Next.js & TypeScript ESLint rules |
+| `@types/node` | `^26.6.12` | Node.js type definitions |
+| `@types/react` | `^19.3.4` | React type definitions |
+| `@types/react-dom` | `^19.3.0` | React DOM type definitions |
 
 ---
 
 ## Quick Start (3 Steps)
 
-No `.env` file or external cloud database setup is required.
+No `.env` file or external database is required.
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/ryuken1209/syncboard.git
-   cd syncboard
+   git clone <your-repo-url>
+   cd pixelcal
    ```
 
 2. **Install dependencies**
@@ -49,59 +64,21 @@ No `.env` file or external cloud database setup is required.
    npm run dev
    ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser. On the first request, SyncBoard automatically creates and seeds `data/syncboard.json`.
+Open [http://localhost:3000](http://localhost:3000) in your browser. On the first request, PixelCal automatically creates `data/pixelcal.json` seeded with 8 sample entries in the current month and year.
 
 ---
 
-## Testing Real-Time Multiplayer Sync
+## API Endpoints
 
-1. On the Lobby at [http://localhost:3000](http://localhost:3000), click **Launch "Product Launch Q1"** to open the seeded demo board (`/board/product-launch-q1`).
-2. Click **Copy Board Link** in the top presence bar and open the copied URL in a second browser tab placed side by side.
-3. Because SyncBoard stores each tab's identity in `sessionStorage`, both tabs automatically join with distinct names and avatar colors (click your display name badge in either tab to customize it).
-4. Drag and drop cards between columns, edit a card in the detail modal, or hover over cards in Tab 1—Tab 2 updates immediately with the new card positions, active viewer rings, presence avatars, and **Live Activity** feed entries.
+- `GET /api/entries?year=2026` — Validates `year` (`2000`–`3000`) and returns all saved entries for that year.
+- `PUT /api/entries/[date]` — Validates `YYYY-MM-DD` (`2000-01-01` to `3000-12-31`), saves `{ color, note }`, removes the key if reset to `color: null` and empty note, and returns the updated entry.
 
 ---
 
-## Project Structure
+## Verification Scripts
 
-```text
-src/
-├── types/
-│   └── board.ts                           # Shared TypeScript interfaces for boards, cards, presence & SSE events
-├── lib/
-│   ├── db/
-│   │   └── board-store.ts                 # Atomic JSON persistence, pub/sub listener map & presence registry
-│   ├── api-helpers.ts                     # JSON body parsing, actor extraction & API error handling
-│   ├── client-identity.ts                 # Tab-scoped sessionStorage collaborator identity store
-│   ├── identity.ts                        # Preset collaborator names, avatar colors & initials helpers
-│   └── time.ts                            # Relative timestamp formatting
-├── components/
-│   ├── lobby/
-│   │   └── lobby-client.tsx               # Board switcher, quick-launch CTA & Create Board modal
-│   └── board/
-│       ├── kanban-board-client.tsx        # SSE subscription, optimistic drag-and-drop & board canvas
-│       ├── presence-bar.tsx               # Copy link button, Live status dot, avatars & editable name badge
-│       ├── kanban-card.tsx                # Draggable card, priority pill, move buttons & active viewer ring
-│       ├── card-modal.tsx                 # Card detail modal with live co-viewer indicator
-│       └── activity-feed.tsx              # Collapsible bottom-right live activity toast feed
-└── app/
-    ├── page.tsx                           # Board lobby (/)
-    ├── board/[boardId]/
-    │   ├── page.tsx                       # Live Kanban board (/board/[boardId])
-    │   └── not-found.tsx                  # Missing board fallback
-    └── api/boards/
-        ├── route.ts                       # GET list boards, POST create board
-        └── [boardId]/
-            ├── route.ts                   # GET board snapshot
-            ├── stream/route.ts            # GET SSE real-time stream + 15s heartbeat + abort cleanup
-            ├── presence/route.ts          # POST active card & collaborator identity updates
-            └── cards/
-                ├── route.ts               # POST create card
-                └── [cardId]/route.ts      # PATCH update/move card, DELETE card
+```bash
+npm run typecheck
+npm run lint
+npm run build
 ```
-
----
-
-## License
-
-Licensed under the [MIT License](LICENSE).
