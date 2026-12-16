@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { MAX_YEAR, MIN_YEAR } from '@/lib/calendar-utils';
 import type { AtelierTheme, CalendarViewMode } from '@/types/calendar';
+import { ShareButton } from './share-button';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -304,6 +305,9 @@ export function YearControls({
               <span className="hidden sm:inline">Import</span>
             </button>
           </div>
+
+          {/* Share App Link */}
+          <ShareButton theme={theme} />
 
           {/* Install App PWA Button */}
           {showInstallButton && (
